@@ -1,0 +1,4 @@
+[install]
+exact = true
+# Three days, in seconds. Most malicious npm releases are found and pulled within that window.
+minimumReleaseAge = 259200

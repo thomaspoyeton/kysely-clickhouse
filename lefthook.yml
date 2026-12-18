@@ -1,0 +1,13 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,ts,json,jsonc}"
+      run: bun --bun biome check --error-on-warnings --no-errors-on-unmatched {staged_files}
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --no-banner --redact .
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: bun scripts/check-commit-message.ts --edit {1}

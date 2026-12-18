@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The password of the local ClickHouse in compose.yaml and .env.example, which protects no real data"
+regexTarget = "secret"
+regexes = ['''^kysely-clickhouse-development$''']
