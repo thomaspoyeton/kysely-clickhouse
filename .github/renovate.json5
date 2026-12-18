@@ -1,0 +1,59 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":dependencyDashboard"],
+  timezone: "Europe/Paris",
+  schedule: ["before 7am on monday"],
+  minimumReleaseAge: "3 days",
+  internalChecksFilter: "strict",
+  prConcurrentLimit: 6,
+  rangeStrategy: "pin",
+  semanticCommits: "enabled",
+  semanticCommitType: "build",
+  semanticCommitScope: "deps",
+  vulnerabilityAlerts: {
+    labels: ["security"],
+    minimumReleaseAge: null,
+    schedule: ["at any time"],
+  },
+  customManagers: [
+    {
+      description: "The gitleaks binary that the CI downloads. Its SHA-256 is updated by hand.",
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/.+\\.yml$/"],
+      matchStrings: ["GITLEAKS_VERSION: (?<currentValue>\\S+)"],
+      depNameTemplate: "gitleaks/gitleaks",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+  packageRules: [
+    {
+      matchManagers: ["github-actions"],
+      semanticCommitType: "ci",
+    },
+    {
+      description: "Bun moves as one: packageManager and its types",
+      matchDepNames: ["bun", "@types/bun"],
+      groupName: "Bun",
+    },
+    {
+      description: "The peer range of kysely is widened by hand, after the tests pass on the new version",
+      matchDepNames: ["kysely"],
+      matchDepTypes: ["peerDependencies"],
+      enabled: false,
+    },
+    {
+      description: "A patch merges by itself once the CI passes, except a 0.x version",
+      matchUpdateTypes: ["patch", "digest", "pin", "pinDigest"],
+      automerge: true,
+    },
+    {
+      matchCurrentVersion: "/^v?0\\./",
+      automerge: false,
+    },
+    {
+      matchManagers: ["custom.regex"],
+      automerge: false,
+    },
+  ],
+}
