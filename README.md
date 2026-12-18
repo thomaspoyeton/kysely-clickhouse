@@ -163,6 +163,8 @@ await db
 
 An `in` list travels as one array parameter, whatever its length.
 
+Parameters travel in the request body. When the SQL text itself reaches 128 KiB, they travel in the URL instead, where proxies and the ClickHouse logs can record them. Keep sensitive values out of such long queries.
+
 ## Stream results
 
 `stream()` reads the rows while ClickHouse sends them. The query stops on the server when you break out of the loop:
