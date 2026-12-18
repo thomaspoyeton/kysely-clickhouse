@@ -8,7 +8,7 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!CHANGELOG.md"]
+		"includes": ["**", "!CHANGELOG.md", "!.release-please-manifest.json"]
 	},
 	"formatter": {
 		"enabled": true,
