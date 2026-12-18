@@ -112,3 +112,37 @@ test("an error in the middle of a stream throws, even when the server writes it 
 
 	await expect(drain()).rejects.toBeInstanceOf(ClickHouseError);
 });
+
+test("a redirect to another origin never receives the credentials or the query", async () => {
+	const received: string[] = [];
+
+	const elsewhere = Bun.serve({
+		port: 0,
+		fetch: (request) => {
+			received.push(request.headers.get("x-clickhouse-key") ?? "");
+
+			return new Response("");
+		},
+	});
+
+	const redirecting = Bun.serve({
+		port: 0,
+		fetch: () => Response.redirect(elsewhere.url.href, 307),
+	});
+
+	const redirected = new Kysely<Record<string, never>>({
+		dialect: new ClickHouseDialect({
+			url: `http://user:secret@127.0.0.1:${redirecting.port}`,
+		}),
+	});
+
+	try {
+		await expect(sql`select 1`.execute(redirected)).rejects.toBeInstanceOf(
+			ClickHouseError,
+		);
+		expect(received).toEqual([]);
+	} finally {
+		await redirecting.stop(true);
+		await elsewhere.stop(true);
+	}
+});

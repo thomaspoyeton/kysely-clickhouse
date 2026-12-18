@@ -72,6 +72,7 @@ export class ClickHouseConnection implements DatabaseConnection {
 		try {
 			return await fetch(target, {
 				method: "POST",
+				redirect: "error",
 				headers: contentType
 					? { ...headers, "Content-Type": contentType }
 					: headers,
@@ -183,6 +184,7 @@ export class ClickHouseConnection implements DatabaseConnection {
 
 		const response = await fetch(origin, {
 			method: "POST",
+			redirect: "error",
 			headers,
 			body: `KILL QUERY WHERE query_id = '${queryId}' ASYNC`,
 		});
