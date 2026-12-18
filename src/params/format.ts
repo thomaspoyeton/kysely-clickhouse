@@ -177,9 +177,11 @@ export function formatLiteral(value: unknown, nested: boolean): string {
 
 	if (value instanceof Map) return formatMap(value, "Map", "sql");
 
-	return formatQuoted(
+	const literal = formatQuoted(
 		value,
 		value === null || value === undefined ? "Nothing" : inferType(value),
 		"sql",
 	);
+
+	return nested && literal.startsWith("-") ? `(${literal})` : literal;
 }
