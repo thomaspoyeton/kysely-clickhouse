@@ -55,5 +55,10 @@
       matchManagers: ["custom.regex"],
       automerge: false,
     },
+    {
+      description: "The actions can read the release token, so a human reviews every update",
+      matchManagers: ["github-actions"],
+      automerge: false,
+    },
   ],
 }
