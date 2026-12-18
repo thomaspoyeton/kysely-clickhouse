@@ -1,6 +1,6 @@
 {
 	"name": "kysely-clickhouse",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "ClickHouse dialect for Kysely, over HTTP with server-side typed parameters",
 	"license": "MIT",
 	"type": "module",
