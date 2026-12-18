@@ -138,7 +138,11 @@ export class ClickHouseConnection implements DatabaseConnection {
 		try {
 			response = await this.#send(
 				query,
-				{ default_format: STREAM_FORMAT, wait_end_of_query: 0 },
+				{
+					default_format: STREAM_FORMAT,
+					wait_end_of_query: 0,
+					http_write_exception_in_output_format: 0,
+				},
 				signal,
 			);
 

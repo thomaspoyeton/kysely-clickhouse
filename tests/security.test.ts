@@ -1,6 +1,11 @@
 import { beforeAll, expect, test } from "bun:test";
-import { sql } from "kysely";
-import { ch, mergeTree } from "../src/index.ts";
+import { Kysely, sql } from "kysely";
+import {
+	ClickHouseDialect,
+	ClickHouseError,
+	ch,
+	mergeTree,
+} from "../src/index.ts";
 import { useDatabase } from "./support.ts";
 
 interface Tables {
@@ -78,3 +83,32 @@ test.each([
 		expect(Number(row.total)).toBe(total);
 	},
 );
+
+test("an error in the middle of a stream throws, even when the server writes it as a row", async () => {
+	const strict = new Kysely<Record<string, never>>({
+		dialect: new ClickHouseDialect({
+			url: process.env.TEST_CLICKHOUSE_URL ?? "",
+			settings: {
+				http_write_exception_in_output_format: 1,
+				max_block_size: 1000,
+			},
+			fetch: (input, init) =>
+				fetch(input, {
+					...init,
+					headers: { ...init?.headers, "Accept-Encoding": "identity" },
+				}),
+		}),
+	});
+
+	const numbers = sql<{ number: string }>`numbers(400000)`.as("numbers");
+	const failing = sql<string>`throwIf(number = 300000, 'boom') + number`.as(
+		"n",
+	);
+	const rows = strict.selectFrom(numbers).select(failing).stream(10000);
+
+	const drain = async () => {
+		for await (const _ of rows);
+	};
+
+	await expect(drain()).rejects.toBeInstanceOf(ClickHouseError);
+});
