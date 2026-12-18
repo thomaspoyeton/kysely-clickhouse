@@ -61,8 +61,8 @@
       automerge: false,
     },
     {
-      description: "These tools write the published tarball, so a human reviews every update",
-      matchDepNames: ["typescript", "publint", "@arethetypeswrong/cli"],
+      description: "These tools run in the release build, so a human reviews every update",
+      matchDepNames: ["bun", "lefthook", "typescript", "publint", "@arethetypeswrong/cli"],
       automerge: false,
     },
   ],
