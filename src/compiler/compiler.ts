@@ -47,6 +47,12 @@ const SELECT_FIRST =
 const NO_UPSERT =
 	"ClickHouse has no upsert. Insert into a ReplacingMergeTree table and read it with FINAL.";
 
+const JSON_PATH_ESCAPES: Record<string, string> = {
+	"\\": "\\\\\\\\",
+	"'": "\\'",
+	'"': '\\\\"',
+};
+
 export class ClickHouseQueryCompiler extends DefaultQueryCompiler {
 	readonly #flags: Record<Flag, boolean> = {
 		inlineValues: false,
@@ -189,6 +195,10 @@ export class ClickHouseQueryCompiler extends DefaultQueryCompiler {
 
 	protected override sanitizeStringLiteral(value: string): string {
 		return value.replace(/[\\']/g, (char) => `\\${char}`);
+	}
+
+	protected override sanitizeJSONPathMemberValue(value: string): string {
+		return value.replace(/[\\'"]/g, (char) => JSON_PATH_ESCAPES[char] ?? char);
 	}
 
 	protected override getAutoIncrement(): string {
