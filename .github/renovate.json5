@@ -60,5 +60,10 @@
       matchManagers: ["github-actions"],
       automerge: false,
     },
+    {
+      description: "These tools write the published tarball, so a human reviews every update",
+      matchDepNames: ["typescript", "publint", "@arethetypeswrong/cli"],
+      automerge: false,
+    },
   ],
 }
